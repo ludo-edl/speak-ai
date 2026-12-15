@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Speak AI – 英語スピーキング練習</title>
+<style>
+:root{--bg:#fff6ea;--bg2:#ffd9c7;--ink:#2a2140;--mut:#6b6280;--card:#ffffffd0;--line:#2a214022;--a:#ff6b4a;--b:#7a5cff;--c:#12a595;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#120d26;--bg2:#2c1648;--ink:#f4efff;--mut:#a79dc4;--card:#ffffff14;--line:#ffffff24;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#120d26;--bg2:#2c1648;--ink:#f4efff;--mut:#a79dc4;--card:#ffffff14;--line:#ffffff24;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(circle at 15% 0%,var(--bg2),transparent 55%),radial-gradient(circle at 100% 100%,#7a5cff33,transparent 50%),var(--bg);font-family:"Hiragino Sans","Yu Gothic",system-ui,-apple-system,sans-serif;line-height:1.6}
+#app{max-width:720px;margin:0 auto;padding:20px 18px 48px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:.02em}
+.logo i{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));display:inline-block}
+h1{font-size:30px;line-height:1.25;margin:26px 0 6px}h1 em{font-style:normal;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;backdrop-filter:blur(8px)}
+.modes{display:grid;gap:12px}
+.mode{display:flex;gap:14px;align-items:center;text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer;transition:transform .15s,border-color .15s}
+.mode:hover{transform:translateY(-2px)}.mode.sel{border:2px solid var(--b);box-shadow:0 8px 28px #7a5cff33}
+.mode .ic{font-size:34px;width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,#ff6b4a33,#7a5cff33)}
+.mode b{display:block;font-size:17px}.mode span{color:var(--mut);font-size:13px}
+.lab{font-weight:700;margin:22px 0 8px;font-size:14px;color:var(--mut)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;padding:8px 18px;border-radius:99px;cursor:pointer}
+.chip.sel{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;border-color:transparent}
+.btn{border:0;font:inherit;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));padding:14px 26px;border-radius:16px;cursor:pointer;width:100%;margin-top:22px;font-size:16px;box-shadow:0 8px 24px #ff6b4a44}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.dots{display:flex;gap:6px;margin:6px 0 16px}.dots i{flex:1;height:6px;border-radius:9px;background:var(--line)}.dots i.on{background:linear-gradient(90deg,var(--a),var(--b))}
+.bubble{position:relative;padding:18px;border-radius:22px 22px 22px 6px;background:var(--card);border:1px solid var(--line);font-size:19px;line-height:1.55;min-height:92px}
+.who{font-size:12px;color:var(--mut);font-weight:700;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+.spk{border:1px solid var(--line);background:transparent;border-radius:99px;padding:3px 10px;cursor:pointer;color:inherit;font:inherit;font-size:12px}
+.stage{display:flex;flex-direction:column;align-items:center;margin:28px 0 10px}
+.orb{width:120px;height:120px;border-radius:50%;border:0;position:relative;cursor:pointer;font-size:44px;background:radial-gradient(circle at 30% 28%,#ffffff99,transparent 42%),linear-gradient(135deg,var(--a),var(--b));box-shadow:0 12px 44px #7a5cff66;transition:transform .2s}
+.orb:active{transform:scale(.95)}
+.orb.on::before,.orb.on::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--a);animation:rip 1.6s infinite}
+.orb.on::after{animation-delay:.8s}
+@keyframes rip{to{transform:scale(1.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){.orb.on::before,.orb.on::after{animation:none}}
+.hint{color:var(--mut);font-size:13px;margin-top:14px;text-align:center}
+textarea{width:100%;min-height:96px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:12px;resize:vertical}
+.score{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.ring{--p:0;width:140px;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--a) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring>div{width:80%;aspect-ratio:1;border-radius:50%;background:var(--bg);display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring b{font-size:34px}.ring small{color:var(--mut)}
+.bars{flex:1;min-width:210px;display:grid;gap:12px}
+.bar .t{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.bar .tr{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}.bar .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--b));border-radius:9px}
+h3{margin:22px 0 6px;font-size:16px}ul{margin:0;padding-left:20px}li{margin:4px 0}
+.note{font-size:12px;color:var(--mut);margin-top:10px}
+.ans{font-size:14px;border-left:3px solid var(--c);padding:2px 0 2px 10px;margin:8px 0}
+.err{color:var(--a);font-size:14px;margin-top:8px}
+.bubble,.card,.ans{animation:up .45s both}@keyframes up{from{opacity:0;transform:translateY(10px)}}@media (prefers-reduced-motion:reduce){.bubble,.card,.ans{animation:none}}
+.go{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5}.modes{gap:8px}.mode{padding:10px 12px;gap:10px}.mode .ic{width:44px;height:44px;font-size:26px;border-radius:14px}h1{font-size:24px;margin:12px 0 4px}.sub{margin:0 0 10px}.lab{margin:14px 0 6px}
+.top{display:flex;justify-content:space-between;align-items:center}.tbadge{border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:99px;cursor:pointer}.modes3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.m3{padding:10px 4px;text-align:center;cursor:pointer;font:inherit;color:inherit}.m3.sel{border:2px solid var(--b);box-shadow:0 6px 20px #7a5cff33}.m3 .ic{font-size:26px}.m3 b{display:block;font-size:13px}.bar2{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;margin-top:16px;z-index:5}.bar2 .btn{margin-top:0;width:auto}.chip{padding:6px 14px;font-size:14px}.lab{margin:12px 0 6px}
+.tbadge{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;border:0;font-size:14px;padding:7px 14px;box-shadow:0 4px 14px #7a5cff44}.tbadge.none{background:var(--card);color:var(--mut);border:1px dashed var(--line);box-shadow:none}.mode{padding:14px 16px;gap:14px}.mode .ic{width:56px;height:56px;font-size:34px;border-radius:18px}h1{font-size:28px;margin:16px 0 6px}.sub{margin:0 0 14px}.lab{margin:16px 0 8px}.chip{padding:8px 18px;font-size:15px}.tcard{border:2px solid var(--a);background:linear-gradient(135deg,#ff6b4a1f,#7a5cff1f)}.tl{font-weight:800;font-size:17px;margin-bottom:10px}.tcard .chip{padding:11px 20px;font-size:17px;font-weight:700}.tcard .chip.sel{box-shadow:0 8px 22px #ff6b4a66;transform:scale(1.07)}.tcard .note{margin-top:10px}
+.chip.big{padding:12px 22px;font-size:17px}
+</style></head>
+<body><div id="app"></div>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const MODES={
+ eiken:{ic:'🎤',name:'英検面接モード',d:'面接官の質問に答える',n:3,ins:'Ask ONE Eiken-style interview question. First question: everyday life or personal experience. Later questions: opinion about a social topic or habits. Do not repeat earlier questions.'},
+ free:{ic:'☕',name:'フリートーク',d:'AIの友だちと自由におしゃべり',n:4,ins:'You are a friendly conversation partner. React briefly (one short sentence) to what the learner said, then ask one natural follow-up question. On the first turn, greet and ask an easy opening question.'},
+ disc:{ic:'🔥',name:'ディスカッション',d:'1つの議題について意見を深める',n:3,ins:'This is a one-topic discussion. On the first turn, introduce an interesting debate topic suitable for the level and ask for the learner opinion. Later turns: ask for reasons, concrete examples, or a response to a counter-argument.'}};
+const GRADES=['3級','準2級','2級','準1級','1級'];
+const TOPICS={
+ eiken:[['日常生活','daily life and routines'],['学校・仕事','school and work'],['環境','the environment'],['テクノロジー','technology'],['健康','health and sports'],['旅行・文化','travel and culture']],
+ free:[['趣味','hobbies and free time'],['食べ物','food and cooking'],['旅行','travel'],['映画・音楽','movies and music'],['友だち・家族','friends and family'],['週末の予定','weekend plans']],
+ disc:[['SNS','social media'],['環境問題','environmental problems'],['AIと未来','AI and the future'],['校則・制服','school rules and uniforms'],['留学','studying abroad'],['在宅勤務','working from home']]};
+let S={mode:'eiken',grade:'2級',topic:null,cnt:0},sample=null,dict=null,hist=[],turn=0,cur='',base='',listening=false,ls=0,talkMs=0,busy=false;
+function makeRec(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let r,P,F,T;return{onPartial:f=>{P=f},onFinal:f=>{F=f},onState:f=>{T=f},start:async()=>{r=new SR();r.lang='en-US';r.interimResults=true;r.continuous=true;r.onresult=e=>{let p='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal){F&&F({text:t})}else p+=t}if(p&&P)P({text:p})};r.onstart=()=>T&&T({state:'listening'});r.onend=()=>T&&T({state:'idle'});r.onerror=e=>{const x=$('#err');if(x)x.textContent='音声認識を使えませんでした（'+e.error+'）。キーボードのマイクボタンで入力できます。'};r.start()},stop:async()=>{if(r)r.stop()}}}
+(async()=>{try{sample=await claude.use('sample')}catch(e){}try{dict=await claude.use('dictation')}catch(e){}if(!dict)dict=makeRec()})();
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function kb(){const ta=$('#ta'),x=$('#err');if(ta)ta.focus();if(x)x.textContent='キーボードの🎤（音声入力）を押して、英語で話してください。'}
+const GN={'3級':3,'準2級':3,'2級':4,'準1級':4,'1級':5};const N=()=>GN[S.grade]||3;
+const tg=()=>{try{return localStorage.getItem('vvt')||''}catch(e){return''}};const stg=g=>{try{localStorage.setItem('vvt',g)}catch(e){}};
+function hget(){try{return JSON.parse(localStorage.getItem('vv')||'[]')}catch(e){return[]}}
+function hput(x){try{const a=hget();a.unshift(x);localStorage.setItem('vv',JSON.stringify(a.slice(0,500)))}catch(e){}}
+let curJa='';
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.95;const v=speechSynthesis.getVoices().find(x=>/^en[-_]US/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function home(){app.replaceChildren();
+ const top=h('div','top'),lg=h('div','logo');lg.append(h('i'),h('span',null,'Speak AI'));
+ top.append(lg,h('div','tbadge'+(tg()?'':' none'),tg()?'🎯 目標 '+tg():'🎯 目標を選ぼう'));app.append(top);
+ const t=h('h1');t.append('声に出して、');t.append(h('em',null,'英語を話そう'));t.append('。');
+ app.append(t,h('p','sub','マイクで話して、英検の基準でスコアとアドバイスをもらおう。'));
+ const tc=h('div','card tcard');tc.append(h('div','tl','🎯 受かりたい級を選ぼう'));
+ const cs=h('div','chips');GRADES.forEach(g=>{const c=h('button','chip'+(S.grade==g?' sel':''),g);c.onclick=()=>{stg(g);S.grade=g;home()};cs.append(c)});
+ tc.append(cs,h('div','note',tg()?'目標は '+tg()+'。この級のレベルと問題数で練習します。':'級を選ぶと、目標に設定されて、その級のレベルで練習できます。'));app.append(tc);
+ app.append(h('div','lab','モードを選ぼう'));
+ const ms=h('div','modes');
+ for(const k in MODES){const m=MODES[k],b=h('button','card mode');const bx=h('div');bx.append(h('b',null,m.name),h('span',null,m.d));b.append(h('div','ic',m.ic),bx);b.onclick=()=>{S.mode=k;S.topic=null;pick()};ms.append(b)}
+ app.append(ms);
+ if(hget().length){const bar=h('div','bar2'),gb=h('button','btn ghost','📈 成長を見る');gb.style.flex='1';gb.onclick=()=>growth();bar.append(gb);app.append(bar)}}
+function pick(){app.replaceChildren();const m=MODES[S.mode];
+ const top=h('div','top'),bk=h('button','tbadge none','← もどる');bk.style.cursor='pointer';bk.style.color='inherit';bk.onclick=home;
+ top.append(bk,h('div','tbadge','🎯 '+S.grade+' ・ '+N()+'問'));app.append(top);
+ const t=h('h1');t.append(m.ic+' ');t.append(h('em',null,m.name));app.append(t,h('p','sub',m.d),h('div','lab','トピックを選ぼう'));
+ const cs=h('div','chips');[['おまかせ',null]].concat(TOPICS[S.mode]).forEach(([j,v])=>{const c=h('button','chip big'+(S.topic==v?' sel':''),j);c.onclick=()=>{S.topic=v;pick()};cs.append(c)});app.append(cs);
+ const bar=h('div','bar2'),go=h('button','btn','スタート ▶');go.style.flex='1';go.onclick=start;bar.append(go);app.append(bar)}
+async function start(){hist=[];turn=0;speak('Okay, let us begin.');await nextQ()}
+async function nextQ(){
+ if(!sample)return;busy=true;session('…');
+ const m=MODES[S.mode],log=hist.map(x=>'Examiner: '+x.q+'\nLearner: '+x.a).join('\n');
+ try{const r=await sample.json('You are an English speaking examiner for a Japanese learner at Eiken grade '+S.grade+'. '+m.ins+(S.topic?' The topic is: '+S.topic+'. Keep every question on this topic.':'')+'\nUse simple English matching that level. Return ONLY JSON: {"en":"the words you say aloud, maximum 2 sentences","ja":"natural Japanese translation of en"}.\n\nConversation so far:\n'+(log||'(none)')+'\n\nThis is turn '+(turn+1)+' of '+N()+'.',{cache:false});
+  cur=r.en;curJa=r.ja||'';busy=false;session(cur);speak(cur)}
+ catch(e){busy=false;session('');const x=$('#err');if(x)x.textContent='AIに接続できませんでした。もう一度お試しください。';}}
+function session(q){
+ const m=MODES[S.mode];app.replaceChildren();base='';talkMs=0;
+ const lg=h('div','logo');lg.append(h('i'),h('span',null,m.name));app.append(lg);
+ const d=h('div','dots');for(let i=0;i<N();i++)d.append(h('i',i<=turn?'on':''));app.append(d);
+ const bb=h('div','bubble'),w=h('div','who');w.append(h('span',null,'EXAMINER · '+S.grade));
+ const sp=h('button','spk','🔊 もう一度');sp.onclick=()=>speak(cur);w.append(sp);bb.append(w,h('div',null,q));if(q!=='…'&&curJa)bb.append(h('div','note','訳：'+curJa));app.append(bb);
+ const st=h('div','stage'),orb=h('button','orb'+(listening?' on':''),'🎙️');orb.id='orb';orb.onclick=toggle;
+ st.append(orb,h('div','hint',dict&&!IOS?'タップして話す／もう一度タップで停止':IOS?'マイクを押すとキーボードが開きます。キーボードの🎤（音声入力）で英語を話してください。':'ここでは音声入力ボタンが使えません。下の入力欄をタップして、キーボードのマイク🎤（音声入力）で英語を話してください。'));app.append(st);
+ const ta=h('textarea');ta.id='ta';ta.placeholder='Your answer appears here (you can edit it)';ta.oninput=()=>{base=ta.value};const cl=h('button','spk','✕ 書き直す');cl.style.marginTop='6px';cl.onclick=()=>{ta.value='';base=''};app.append(ta,cl);
+ const sb=h('button','btn',turn+1>=N()?'回答して採点へ ✔':'回答して次へ →');sb.disabled=busy||!q||q==='…';sb.onclick=submit;app.append(sb,h('div','err'));app.lastChild.id='err'}
+async function toggle(){
+ if(IOS||!dict){kb();return}const e=$('#err');
+ if(listening){await dict.stop();return}
+ base=$('#ta').value;
+ dict.onPartial(({text})=>{$('#ta').value=(base+' '+text).trim()});
+ dict.onFinal(({text})=>{base=(base+' '+text).trim();$('#ta').value=base});
+ dict.onState(({state})=>{if(state==='listening'){listening=true;ls=Date.now()}else if(listening){listening=false;talkMs+=Date.now()-ls}const o=$('#orb');if(o)o.classList.toggle('on',listening)});
+ dict.start().catch(x=>{e.textContent=x&&x.code==='not_granted'?'マイクが許可されませんでした。キーボードで入力できます。':'音声入力を開始できませんでした。'})}
+async function submit(){
+ if(listening&&dict)await dict.stop();
+ const a=$('#ta').value.trim();if(!a){$('#err').textContent='回答を話すか入力してください。';return}
+ const words=a.split(/\s+/).length;hist.push({q:cur,ja:curJa,a,w:words,s:talkMs/1000});turn++;
+ if(turn>=N())return grade();nextQ()}
+async function grade(){
+ app.replaceChildren();const lg=h('div','logo');lg.append(h('i'),h('span',null,'採点中…'));app.append(lg,h('p','sub','英検の基準で内容・発音・文法語彙・態度を評価しています。'));
+ const log=hist.map((x,i)=>'Q'+(i+1)+': '+x.q+'\nA'+(i+1)+': '+x.a+'\n(words: '+x.w+(x.s>0?', speaking seconds: '+x.s.toFixed(0):', typed')+')').join('\n\n');
+ try{const r=await sample.json('You are an official-style Eiken speaking examiner. Score against real Eiken interview standards for the TARGET grade. The pass line is about 70% of the maximum, so a typical passing learner totals about 14 of 20 and an excellent learner 17 or more. Anchors for each category: 5 = excellent, nearly flawless for this grade; 4 = good with minor errors; 3 = acceptable, borderline pass; 2 = weak, frequent errors or very short answers; 1 = barely communicates; 0 = no answer. Rules of thumb: an answer of one short sentence with no reason or detail cannot exceed 3 for content; an answer that does not address the question gets 0 or 1 for content; frequent grammar errors that block meaning cap grammar at 2; unclear speech caps pron at 2; attitude rewards clear, confident, complete answers and penalizes silence or very short replies. Expectations rise with the grade: Grade 1 and Pre-1 need developed opinions with reasons and examples, Grade 3 needs simple correct answers. Learner target: Eiken grade '+S.grade+'. Mode: '+S.mode+'. The answers are speech-recognition transcripts, so words that look wrong or odd may indicate unclear pronunciation; infer pronunciation and fluency from transcript quality, pacing and length (if typed or no timing is given, do not penalize pronunciation: base it on the clarity of the transcript and default to 3 or 4).\nScore each of 4 Eiken-style categories as an integer 0-5: content (relevance, reasons, development), pron (pronunciation, intonation, fluency), grammar (grammar and vocabulary range), attitude (communication, volume, eye-contact-like engagement, answering fully).\n\n'+log+'\n\nReturn ONLY JSON: {"content":n,"pron":n,"grammar":n,"attitude":n,"verdict":"Japanese one-line verdict about pass likelihood at this grade","good":["2-3 Japanese strengths"],"improve":["3 concrete Japanese advice items, quoting learner phrases"],"model":"an improved English version of the learner weakest answer, suitable for the grade","words":["up to 3 English words/phrases worth pronunciation practice, with short Japanese tip each"],"items":[one object per answer in order: {"good":"Japanese, one sentence on what worked","fix":"Japanese, one concrete point to improve","better":"an improved English version of this answer, 1-2 sentences","better_ja":"Japanese translation of better"}]}',{cache:false});
+  result(r)}catch(e){app.replaceChildren();app.append(h('p','err','採点に失敗しました。'));const b=h('button','btn','もう一度採点する');b.onclick=grade;app.append(b)}}
+function result(r){
+ app.replaceChildren();const lg=h('div','logo');lg.append(h('i'),h('span',null,'RESULT · '+S.grade));app.append(lg);
+ const n=k=>Math.max(0,Math.min(5,Math.round(+r[k]||0))),tot=n('content')+n('pron')+n('grammar')+n('attitude');hput({d:new Date().toLocaleDateString('ja-JP'),m:MODES[S.mode].name,g:S.grade,t:tot,c:n('content'),p:n('pron'),r:n('grammar'),a:n('attitude')});
+ const c=h('div','card score'),ring=h('div','ring');ring.style.setProperty('--p',tot*5);const rin=h('div');const rb=h('div');rb.append(h('b',null,tot),h('small',null,' / 20'));rin.append(rb);ring.append(rin);
+ const bars=h('div','bars');[['content','内容・応答'],['pron','発音・流暢さ'],['grammar','文法・語彙'],['attitude','態度・積極性']].forEach(([k,l])=>{const b=h('div','bar'),t=h('div','t');t.append(h('span',null,l),h('span',null,n(k)+' / 5'));const tr=h('div','tr'),i=h('i');i.style.width=n(k)*20+'%';tr.append(i);b.append(t,tr);bars.append(b)});
+ c.append(ring,bars);const pv=tot>=14?'合格ライン到達（目安）':tot>=11?'あと一歩（合格まで約'+(14-tot)+'点）':'要対策';app.append(c,h('h3',null,'📋 '+pv),h('div','note','合格の目安は約7割（20点中14点）。'+(r.verdict||'')));
+ const L=(t,a)=>{app.append(h('h3',null,t));const u=h('ul');(a||[]).forEach(x=>u.append(h('li',null,x)));app.append(u)};
+ L('👍 よかった点',r.good);L('🚀 伸ばすポイント',r.improve);L('🔤 発音チェック',r.words);
+ app.append(h('h3',null,'✨ お手本アンサー'),h('div','ans',r.model||''));
+ app.append(h('h3',null,'📝 回答ごとのフィードバック'));hist.forEach((x,i)=>{const it=(r.items||[])[i]||{};const d=h('div','card');d.style.margin='10px 0';
+ d.append(h('div','tl','Q'+(i+1)+'. '+x.q));if(x.ja)d.append(h('div','note','訳：'+x.ja));
+ d.append(h('div','note','あなたの回答：'+x.a));
+ if(it.good)d.append(h('div',null,'👍 '+it.good));if(it.fix)d.append(h('div',null,'🔧 '+it.fix));
+ if(it.better){const b=h('div','ans');b.append(h('b',null,'✨ こう言うと自然：'),document.createElement('br'),it.better,document.createElement('br'),h('span','note',it.better_ja||''));d.append(b)}
+ app.append(d)});
+ app.append(h('p','note','※発音・流暢さは音声認識の結果と話速からの推定で、実際の英検の採点とは異なります。'));
+ const b2=h('button','btn','同じ設定でもう一度 ↺');b2.onclick=start;const b=h('button','btn ghost','ホームへ');b.onclick=home;app.append(b2,b)}
+function growth(gs){
+ const all=hget().slice().reverse(),G=GRADES.filter(g=>all.some(x=>x.g==g));
+ if(!G.length)return home();
+ gs=gs||(G.includes(tg())?tg():G.includes(S.grade)?S.grade:all[all.length-1].g);
+ const H=all.filter(x=>x.g==gs);app.replaceChildren();
+ const lg=h('div','logo');lg.append(h('i'),h('span',null,'あなたの成長'));app.append(lg);
+ const cs=h('div','chips');cs.style.margin='10px 0';
+ G.forEach(g=>{const c=h('button','chip'+(g==gs?' sel':''),g+(g==tg()?' 🎯':''));c.onclick=()=>growth(g);cs.append(c)});app.append(cs);
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+ const T=H.map(x=>x.t),k=Math.min(3,Math.max(1,Math.floor(T.length/2))),first=avg(T.slice(0,k)),last=avg(T.slice(-k));
+ const c=h('div','card');c.append(h('div','note','合計点の推移（'+gs+'・点線＝合格ライン14点）'));
+ const W=320,Hh=110,px=i=>T.length>1?16+i*(W-32)/(T.length-1):W/2,py=v=>Hh-10-v*(Hh-20)/20;
+ const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+Hh);svg.style.width='100%';
+ const el=(t,o)=>{const e=document.createElementNS(NS,t);for(const key in o)e.setAttribute(key,o[key]);svg.append(e)};
+ el('line',{x1:10,x2:W-10,y1:py(14),y2:py(14),stroke:'var(--c)','stroke-dasharray':'4 4'});
+ el('polyline',{points:T.map((v,i)=>px(i)+','+py(v)).join(' '),fill:'none',stroke:'var(--a)','stroke-width':3,'stroke-linejoin':'round'});
+ T.forEach((v,i)=>el('circle',{cx:px(i),cy:py(v),r:4.5,fill:'var(--b)'}));
+ c.append(svg,h('div','note',T.length+'回　最高 '+Math.max(...T)+'点　平均 '+first.toFixed(1)+' → '+last.toFixed(1)+'点'));
+ const gr=h('div','bars');gr.style.cssText='grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:10px';
+ [['c','内容・応答'],['p','発音・流暢さ'],['r','文法・語彙'],['a','態度・積極性']].forEach(([key,l])=>{const V=H.filter(x=>x[key]!=null).map(x=>x[key]);if(!V.length)return;const f=avg(V.slice(0,k)),la=avg(V.slice(-k)),b=h('div','bar'),t=h('div','t');t.append(h('span',null,l),h('span',null,la.toFixed(1)+(V.length>1?'（'+(la-f>=0?'+':'')+(la-f).toFixed(1)+'）':'')));const tr=h('div','tr'),i=h('i');i.style.width=la*20+'%';tr.append(i);b.append(t,tr);gr.append(b)});
+ c.append(gr);
+ const tgt=h('div','note');tgt.style.marginTop='10px';
+ if(gs==tg()){tgt.textContent=last>=14?'🎯 目標の'+gs+'は合格ライン到達！':'🎯 目標の'+gs+'まで あと'+(14-last).toFixed(1)+'点'}
+ else{const tb=h('button','spk','🎯 '+gs+'を目標にする');tb.onclick=()=>{stg(gs);growth(gs)};tgt.append(tb)}
+ c.append(tgt);app.append(c);
+ const bk=h('button','btn ghost','ホームへ');bk.style.marginTop='12px';bk.onclick=home;app.append(bk)}
+if(tg())S.grade=tg();
+home();
+</script></body></html>
