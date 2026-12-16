@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Speak AI">
+<meta name="theme-color" content="#ff6b4a">
+<title>Speak AI – 英語スピーキング練習</title>
+<style>
+:root{--bg:#fff6ea;--bg2:#ffd9c7;--ink:#2a2140;--mut:#6b6280;--card:#ffffffd0;--line:#2a214022;--a:#ff6b4a;--b:#7a5cff;--c:#12a595;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#120d26;--bg2:#2c1648;--ink:#f4efff;--mut:#a79dc4;--card:#ffffff14;--line:#ffffff24;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(circle at 15% 0%,var(--bg2),transparent 55%),radial-gradient(circle at 100% 100%,#7a5cff33,transparent 50%),var(--bg);font-family:"Hiragino Sans","Yu Gothic",system-ui,-apple-system,sans-serif;line-height:1.6}
+#app{max-width:720px;margin:0 auto;padding:18px 18px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.logo i{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));display:inline-block}
+.badge{border:0;font:inherit;font-size:13px;font-weight:700;padding:7px 14px;border-radius:99px;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));cursor:pointer}
+.badge.none{background:var(--card);color:var(--mut);border:1px dashed var(--line)}
+h1{font-size:26px;line-height:1.3;margin:16px 0 4px}h1 em{font-style:normal;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin:0 0 14px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;backdrop-filter:blur(8px)}
+.tcard{border:2px solid var(--a);background:linear-gradient(135deg,#ff6b4a1f,#7a5cff1f)}
+.tl{font-weight:800;font-size:17px;margin-bottom:10px}
+.lab{font-weight:700;margin:16px 0 8px;font-size:14px;color:var(--mut)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;padding:8px 16px;border-radius:99px;cursor:pointer;font-size:15px}
+.chip.sel{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;border-color:transparent}
+.tcard .chip{padding:11px 20px;font-size:17px;font-weight:700}
+.modes{display:grid;gap:12px;margin-top:14px}
+.mode{display:flex;gap:14px;align-items:center;text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer;padding:14px 16px}
+.mode .ic{font-size:32px;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#ff6b4a33,#7a5cff33);flex:none}
+.mode b{display:block;font-size:17px}.mode span{color:var(--mut);font-size:13px}
+.btn{border:0;font:inherit;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));padding:14px 22px;border-radius:16px;cursor:pointer;font-size:16px;box-shadow:0 8px 24px #ff6b4a44;width:100%}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.bar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;margin-top:16px;z-index:5}
+.bar .btn{width:auto}
+.dots{display:flex;gap:6px;margin:10px 0 14px}.dots i{flex:1;height:6px;border-radius:9px;background:var(--line)}.dots i.on{background:linear-gradient(90deg,var(--a),var(--b))}
+.bubble{padding:18px;border-radius:22px 22px 22px 6px;background:var(--card);border:1px solid var(--line);font-size:19px;line-height:1.55;min-height:92px}
+.who{font-size:12px;color:var(--mut);font-weight:700;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+.spk{border:1px solid var(--line);background:transparent;border-radius:99px;padding:3px 10px;cursor:pointer;color:inherit;font:inherit;font-size:12px}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+.stage{display:flex;flex-direction:column;align-items:center;margin:18px 0 8px}
+.orb{width:104px;height:104px;border-radius:50%;border:0;position:relative;cursor:pointer;font-size:40px;background:radial-gradient(circle at 30% 28%,#ffffff99,transparent 42%),linear-gradient(135deg,var(--a),var(--b));box-shadow:0 12px 44px #7a5cff66}
+.orb.on::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--a);animation:rip 1.6s infinite}
+@keyframes rip{to{transform:scale(1.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){.orb.on::before{animation:none}}
+.hint{color:var(--mut);font-size:13px;margin-top:10px;text-align:center}
+textarea{width:100%;min-height:92px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:12px;resize:vertical}
+.err{color:var(--a);font-size:14px;margin-top:8px}
+.score{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.ring{--p:0;width:130px;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--a) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring>div{width:80%;aspect-ratio:1;border-radius:50%;background:var(--bg);display:grid;place-items:center;text-align:center}
+.ring b{font-size:32px}
+.bars{flex:1;min-width:200px;display:grid;gap:10px}
+.bar2{display:grid;gap:4px}
+.bar2 .t{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.bar2 .tr{height:9px;border-radius:9px;background:var(--line);overflow:hidden}.bar2 .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--b))}
+h3{margin:20px 0 6px;font-size:16px}
+ul{margin:0;padding-left:20px}li{margin:4px 0}
+.fb{border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0;background:var(--card)}
+.model{border-left:3px solid var(--c);padding:4px 0 4px 10px;margin-top:8px}
+.gchart{width:100%;margin-top:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:10px}
+#splash{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:radial-gradient(circle at 20% 10%,var(--bg2),transparent 60%),var(--bg);transition:opacity .5s,visibility .5s}
+#splash.hide{opacity:0;visibility:hidden}
+.splash-in{text-align:center;animation:pop .7s ease both}
+.splash-orb{width:96px;height:96px;margin:0 auto 14px;border-radius:50%;background:radial-gradient(circle at 30% 28%,#ffffff99,transparent 42%),linear-gradient(135deg,var(--a),var(--b));box-shadow:0 12px 44px #7a5cff66;animation:bob 1.4s ease-in-out infinite}
+.splash-name{font-weight:800;font-size:26px;letter-spacing:.02em}
+.splash-name em{font-style:normal;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.loader{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:15px;padding:6px 0}
+.spinner{width:26px;height:26px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--a);border-right-color:var(--b);animation:spin .9s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.splash-orb,.spinner,.splash-in{animation:none}}
+</style>
+</head>
+<body>
+<div id="splash"><div class="splash-in"><div class="splash-orb"></div><div class="splash-name">Speak <em>AI</em></div></div></div>
+<div id="app"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-ai.js";
+
+/* ===== Firebase / Gemini ===== */
+const app = initializeApp({
+  apiKey: "AIzaSyCww_6c_kbjVgMdDdAKmUptFLK5JKS-3XI",
+  authDomain: "speak-ai-85375.firebaseapp.com",
+  projectId: "speak-ai-85375",
+  storageBucket: "speak-ai-85375.firebasestorage.app",
+  messagingSenderId: "278249761953",
+  appId: "1:278249761953:web:3feb3a7957085a7b45d4e0"
+});
+const MODEL = "gemini-3.5-flash"; // 無料枠で使えない場合は別のモデル名に変える
+const ai = getAI(app, { backend: new GoogleAIBackend() });
+const model = getGenerativeModel(ai, { model: MODEL, generationConfig: { responseMimeType: "application/json", maxOutputTokens: 2500 } });
+async function askJSON(prompt) {
+  const r = await model.generateContent(prompt);
+  return JSON.parse(r.response.text().replace(/```json|```/g, "").trim());
+}
+
+/* ===== Data ===== */
+const $ = s => document.querySelector(s);
+const app$ = $("#app");
+const h = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const GRADES = ["3級", "準2級", "2級", "準1級", "1級"];
+const GN = { "3級": 3, "準2級": 3, "2級": 4, "準1級": 4, "1級": 5 };
+const MODES = {
+  eiken: { ic: "🎤", name: "英検面接", d: "面接官の質問に答える", ins: "Ask ONE Eiken-style interview question. First question: everyday life. Later questions: opinion about a social topic. Do not repeat earlier questions." },
+  free: { ic: "☕", name: "フリートーク", d: "AIの友だちと自由におしゃべり", ins: "You are a friendly conversation partner. First turn: greet and ask an easy opening question. Later turns: react briefly in one short sentence, then ask one natural follow-up question." },
+  disc: { ic: "🔥", name: "ディスカッション", d: "1つの議題について意見を深める", ins: "One-topic discussion. First turn: introduce a debate topic suitable for the level and ask for the learner's opinion. Later turns: ask for reasons, concrete examples, or a response to a counter-argument." }
+};
+const TOPICS = {
+  eiken: [["日常生活", "daily life and routines"], ["学校・仕事", "school and work"], ["環境", "the environment"], ["テクノロジー", "technology"], ["健康", "health and sports"], ["旅行・文化", "travel and culture"]],
+  free: [["趣味", "hobbies and free time"], ["食べ物", "food and cooking"], ["旅行", "travel"], ["映画・音楽", "movies and music"], ["友だち・家族", "friends and family"], ["週末の予定", "weekend plans"]],
+  disc: [["SNS", "social media"], ["環境問題", "environmental problems"], ["AIと未来", "AI and the future"], ["校則・制服", "school rules and uniforms"], ["留学", "studying abroad"], ["在宅勤務", "working from home"]]
+};
+let S = { mode: "eiken", grade: "2級", topic: null };
+let hist = [], turn = 0, cur = "", curJa = "", busy = false, listening = false, rec = null;
+
+/* ===== Storage (this device only) ===== */
+const tg = () => { try { return localStorage.getItem("vvt") || ""; } catch (e) { return ""; } };
+const stg = g => { try { localStorage.setItem("vvt", g); } catch (e) {} };
+const hget = () => { try { return JSON.parse(localStorage.getItem("vv") || "[]"); } catch (e) { return []; } };
+const hput = x => { try { const a = hget(); a.unshift(x); localStorage.setItem("vv", JSON.stringify(a.slice(0, 500))); } catch (e) {} };
+if (tg()) S.grade = tg();
+const N = () => GN[S.grade] || 3;
+
+/* ===== Speech ===== */
+function speak(t) {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = "en-US"; u.rate = 0.95;
+    const v = speechSynthesis.getVoices().find(x => /^en[-_]US/i.test(x.lang));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ===== Screens ===== */
+function home() {
+  app$.replaceChildren();
+  const top = h("div", "top"), lg = h("div", "logo");
+  lg.append(h("i"), h("span", null, "Speak AI"));
+  top.append(lg, h("div", "badge" + (tg() ? "" : " none"), tg() ? "🎯 目標 " + tg() : "🎯 目標を選ぼう"));
+  app$.append(top);
+  const t = h("h1"); t.append("声に出して、"); t.append(h("em", null, "英語を話そう")); t.append("。");
+  app$.append(t, h("p", "sub", "マイクで話して、英検の基準でスコアとアドバイスをもらおう。"));
+
+  const tc = h("div", "card tcard");
+  tc.append(h("div", "tl", "🎯 受かりたい級を選ぼう"));
+  const cs = h("div", "chips");
+  GRADES.forEach(g => {
+    const c = h("button", "chip" + (S.grade == g ? " sel" : ""), g);
+    c.onclick = () => { stg(g); S.grade = g; home(); };
+    cs.append(c);
+  });
+  tc.append(cs, h("div", "note", tg() ? "目標は " + tg() + "。この級のレベルと問題数で練習します。" : "級を選ぶと、目標に設定されて、その級のレベルで練習できます。"));
+  app$.append(tc);
+
+  app$.append(h("div", "lab", "モードを選ぼう"));
+  const ms = h("div", "modes");
+  for (const k in MODES) {
+    const m = MODES[k], b = h("button", "card mode");
+    const bx = h("div"); bx.append(h("b", null, m.name), h("span", null, m.d));
+    b.append(h("div", "ic", m.ic), bx);
+    b.onclick = () => { S.mode = k; S.topic = null; pick(); };
+    ms.append(b);
+  }
+  app$.append(ms);
+
+  if (hget().length) {
+    const bar = h("div", "bar"), gb = h("button", "btn ghost", "📈 成長を見る");
+    gb.style.flex = "1"; gb.onclick = () => growth();
+    bar.append(gb); app$.append(bar);
+  }
+}
+
+function pick() {
+  app$.replaceChildren();
+  const m = MODES[S.mode];
+  const top = h("div", "top"), bk = h("button", "badge none", "← もどる");
+  bk.onclick = home;
+  top.append(bk, h("div", "badge", "🎯 " + S.grade + " ・ " + N() + "問"));
+  app$.append(top);
+  const t = h("h1"); t.append(m.ic + " "); t.append(h("em", null, m.name));
+  app$.append(t, h("p", "sub", m.d), h("div", "lab", "トピックを選ぼう"));
+  const cs = h("div", "chips");
+  [["おまかせ", null]].concat(TOPICS[S.mode]).forEach(([j, v]) => {
+    const c = h("button", "chip" + (S.topic == v ? " sel" : ""), j);
+    c.style.padding = "12px 22px"; c.style.fontSize = "17px";
+    c.onclick = () => { S.topic = v; pick(); };
+    cs.append(c);
+  });
+  app$.append(cs);
+  const bar = h("div", "bar"), go = h("button", "btn", "スタート ▶");
+  go.style.flex = "1"; go.onclick = start;
+  bar.append(go); app$.append(bar);
+}
+
+async function start() {
+  hist = []; turn = 0;
+  speak("Okay, let us begin.");
+  await nextQ();
+}
+
+async function nextQ() {
+  busy = true;
+  session("…", "");
+  const m = MODES[S.mode];
+  const log = hist.map(x => "Examiner: " + x.q + "\nLearner: " + x.a).join("\n");
+  const topic = S.topic ? " The topic is: " + S.topic + ". Keep every question on this topic." : "";
+  const prompt = "You are an English speaking examiner for a Japanese learner at Eiken grade " + S.grade + ". " + m.ins + topic +
+    "\nUse simple English matching that level. This is turn " + (turn + 1) + " of " + N() + ".\n\nConversation so far:\n" + (log || "(none)") +
+    '\n\nReturn ONLY JSON: {"en":"the words to say aloud, maximum 2 sentences","ja":"natural Japanese translation of en"}';
+  try {
+    const r = await askJSON(prompt);
+    cur = r.en; curJa = r.ja || "";
+    busy = false;
+    session(cur, curJa);
+    speak(cur);
+  } catch (e) {
+    busy = false;
+    session("", "");
+    setErr("AIに接続できませんでした。少し待ってから、もう一度お試しください。");
+  }
+}
+
+function session(q, ja) {
+  const m = MODES[S.mode];
+  app$.replaceChildren();
+  const lg = h("div", "logo"); lg.append(h("i"), h("span", null, m.name));
+  app$.append(lg);
+  const d = h("div", "dots");
+  for (let i = 0; i < N(); i++) d.append(h("i", i <= turn ? "on" : ""));
+  app$.append(d);
+
+  const bb = h("div", "bubble"), w = h("div", "who");
+  w.append(h("span", null, "EXAMINER · " + S.grade));
+  const sp = h("button", "spk", "🔊 もう一度");
+  sp.onclick = () => speak(cur);
+  w.append(sp);
+  bb.append(w, q === "…" ? loader("考え中…") : h("div", null, q));
+  if (q && q !== "…" && ja) bb.append(h("div", "note", "訳：" + ja));
+  app$.append(bb);
+
+  const st = h("div", "stage"), orb = h("button", "orb" + (listening ? " on" : ""), "🎙️");
+  orb.id = "orb"; orb.onclick = toggleMic;
+  st.append(orb, h("div", "hint", SR && !IOS ? "マイクを押して話す（もう一度押すと停止）" : "マイクを押すとキーボードが開きます。キーボードの🎤（音声入力）で英語を話してください。"));
+  app$.append(st);
+
+  const ta = h("textarea"); ta.id = "ta"; ta.placeholder = "回答がここに出ます（直接入力もできます）";
+  app$.append(ta);
+  const cl = h("button", "spk", "✕ 書き直す"); cl.style.marginTop = "6px";
+  cl.onclick = () => { ta.value = ""; };
+  app$.append(cl);
+
+  const sb = h("button", "btn", turn + 1 >= N() ? "回答して採点へ ✔" : "回答して次へ →");
+  sb.style.marginTop = "16px";
+  sb.disabled = busy || !q || q === "…";
+  sb.onclick = submit;
+  app$.append(sb);
+  const err = h("div", "err"); err.id = "err"; app$.append(err);
+}
+
+const loader = t => { const d = h('div', 'loader'); d.append(h('div', 'spinner'), h('span', null, t)); return d; };
+function setErr(t) { const e = $("#err"); if (e) e.textContent = t; }
+
+function toggleMic() {
+  const ta = $("#ta");
+  if (!ta) return;
+  if (IOS || !SR) { ta.focus(); setErr("キーボードの🎤（音声入力）を押して、英語で話してください。"); return; }
+  if (listening && rec) { rec.stop(); return; }
+  let base = ta.value;
+  rec = new SR();
+  rec.lang = "en-US"; rec.interimResults = true; rec.continuous = true;
+  rec.onresult = e => {
+    let fin = "", inter = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) fin += t; else inter += t;
+    }
+    if (fin) base = (base + " " + fin).trim();
+    ta.value = (base + " " + inter).trim();
+  };
+  rec.onstart = () => { listening = true; const o = $("#orb"); if (o) o.classList.add("on"); };
+  rec.onend = () => { listening = false; base = ta.value; const o = $("#orb"); if (o) o.classList.remove("on"); };
+  rec.onerror = e => { setErr("音声認識を使えませんでした（" + e.error + "）。キーボードで入力できます。"); };
+  try { rec.start(); } catch (e) { setErr("音声入力を開始できませんでした。キーボードで入力できます。"); }
+}
+
+async function submit() {
+  if (listening && rec) rec.stop();
+  const ta = $("#ta");
+  const a = ta ? ta.value.trim() : "";
+  if (!a) { setErr("回答を話すか入力してください。"); return; }
+  hist.push({ q: cur, ja: curJa, a });
+  turn++;
+  if (turn >= N()) return grade();
+  nextQ();
+}
+
+async function grade() {
+  app$.replaceChildren();
+  const lg = h("div", "logo"); lg.append(h("i"), h("span", null, "採点中…"));
+  app$.append(lg, h("p", "sub", "英検の基準で内容・発音・文法語彙・態度を評価しています。"), loader("採点中です。少しお待ちください…"));
+  const log = hist.map((x, i) => "Q" + (i + 1) + ": " + x.q + "\nA" + (i + 1) + ": " + x.a).join("\n\n");
+  const prompt = "You are an official-style Eiken speaking examiner. Learner target: Eiken grade " + S.grade + ". Mode: " + S.mode + ".\n" +
+    "The answers may be speech-recognition transcripts or typed text. Judge pronunciation from transcript clarity and fluency cues; if unclear, default to 3 or 4.\n" +
+    "Score each of 4 categories as an integer 0-5: content (relevance, reasons, development), pron (pronunciation, intonation, fluency), grammar (grammar and vocabulary range), attitude (communication and complete answers).\n" +
+    "Calibration: the pass line is about 70% of maximum (14 of 20). 5 = excellent for this grade, 4 = good with minor errors, 3 = acceptable borderline, 2 = weak, 1 = barely communicates, 0 = no answer. " +
+    "An answer of one short sentence with no reason cannot exceed 3 for content. An answer that does not address the question gets 0-1 for content. Frequent blocking grammar errors cap grammar at 2. Unclear speech caps pron at 2. Silence or very short replies are penalized in attitude.\n\n" +
+    log + "\n\n" +
+    'Return ONLY JSON: {"content":n,"pron":n,"grammar":n,"attitude":n,"verdict":"Japanese one-line verdict about pass likelihood",' +
+    '"good":["2-3 Japanese strengths"],"improve":["3 concrete Japanese advice items quoting learner phrases"],' +
+    '"model":"an improved English version of the learner weakest answer, suitable for the grade",' +
+    '"words":["up to 3 English words/phrases worth pronunciation practice, each with a short Japanese tip"],' +
+    '"items":[one object per answer in order: {"good":"Japanese, one sentence on what worked","fix":"Japanese, one concrete point to improve","better":"an improved English version of this answer, 1-2 sentences","better_ja":"Japanese translation of better"}]}';
+  try {
+    const r = await askJSON(prompt);
+    const n = k => Math.max(0, Math.min(5, Math.round(+r[k] || 0)));
+    const tot = n("content") + n("pron") + n("grammar") + n("attitude");
+    hput({ d: new Date().toLocaleDateString("ja-JP"), m: MODES[S.mode].name, g: S.grade, t: tot, c: n("content"), p: n("pron"), r: n("grammar"), a: n("attitude") });
+    result(r, tot, n);
+  } catch (e) {
+    app$.replaceChildren();
+    app$.append(h("p", "err", "採点に失敗しました。もう一度お試しください。"));
+    const b = h("button", "btn", "もう一度採点する"); b.onclick = grade;
+    app$.append(b);
+  }
+}
+
+function result(r, tot, n) {
+  app$.replaceChildren();
+  const lg = h("div", "logo"); lg.append(h("i"), h("span", null, "RESULT · " + S.grade));
+  app$.append(lg);
+
+  const c = h("div", "card score"), ring = h("div", "ring");
+  ring.style.setProperty("--p", tot * 5);
+  const rin = h("div"); const rb = h("div");
+  rb.append(h("b", null, tot), h("small", null, " / 20")); rin.append(rb); ring.append(rin);
+  const bars = h("div", "bars");
+  [["content", "内容・応答"], ["pron", "発音・流暢さ"], ["grammar", "文法・語彙"], ["attitude", "態度・積極性"]].forEach(([k, l]) => {
+    const b = h("div", "bar2"), t = h("div", "t");
+    t.append(h("span", null, l), h("span", null, n(k) + " / 5"));
+    const tr = h("div", "tr"), i = h("i"); i.style.width = n(k) * 20 + "%";
+    tr.append(i); b.append(t, tr); bars.append(b);
+  });
+  c.append(ring, bars);
+  app$.append(c);
+
+  const pv = tot >= 14 ? "合格ライン到達（目安）" : tot >= 11 ? "あと一歩（合格まで約" + (14 - tot) + "点）" : "要対策";
+  app$.append(h("h3", null, "📋 " + pv), h("div", "note", "合格の目安は20点中14点（約7割）。" + (r.verdict || "")));
+
+  const L = (t, a) => { app$.append(h("h3", null, t)); const u = h("ul"); (a || []).forEach(x => u.append(h("li", null, x))); app$.append(u); };
+  L("👍 よかった点", r.good);
+  L("🚀 伸ばすポイント", r.improve);
+  L("🔤 発音チェック", r.words);
+
+  app$.append(h("h3", null, "📝 回答ごとのフィードバック"));
+  hist.forEach((x, i) => {
+    const it = (r.items || [])[i] || {};
+    const d = h("div", "fb");
+    d.append(h("div", "tl", "Q" + (i + 1) + ". " + x.q));
+    if (x.ja) d.append(h("div", "note", "訳：" + x.ja));
+    d.append(h("div", "note", "あなたの回答：" + x.a));
+    if (it.good) d.append(h("div", null, "👍 " + it.good));
+    if (it.fix) d.append(h("div", null, "🔧 " + it.fix));
+    if (it.better) {
+      const b = h("div", "model");
+      b.append(h("b", null, "✨ こう言うと自然："), document.createElement("br"), it.better, document.createElement("br"), h("span", "note", it.better_ja || ""));
+      d.append(b);
+    }
+    app$.append(d);
+  });
+
+  app$.append(h("h3", null, "✨ お手本アンサー"), h("div", "model", r.model || ""));
+  app$.append(h("p", "note", "※発音・流暢さは音声認識の結果からの推定です。実際の英検の採点とは異なります。"));
+  const b2 = h("button", "btn", "同じ設定でもう一度 ↺"); b2.onclick = start;
+  const bk = h("button", "btn ghost", "ホームへ"); bk.style.marginTop = "8px"; bk.onclick = home;
+  app$.append(b2, bk);
+}
+
+/* ===== Growth (per grade, target) ===== */
+function growth(gs) {
+  const all = hget().slice().reverse();
+  const G = GRADES.filter(g => all.some(x => x.g == g));
+  if (!G.length) return home();
+  gs = gs || (G.includes(tg()) ? tg() : G.includes(S.grade) ? S.grade : all[all.length - 1].g);
+  const H = all.filter(x => x.g == gs);
+  app$.replaceChildren();
+  const lg = h("div", "logo"); lg.append(h("i"), h("span", null, "あなたの成長"));
+  app$.append(lg);
+
+  const cs = h("div", "chips"); cs.style.margin = "10px 0";
+  G.forEach(g => {
+    const c = h("button", "chip" + (g == gs ? " sel" : ""), g + (g == tg() ? " 🎯" : ""));
+    c.onclick = () => growth(g);
+    cs.append(c);
+  });
+  app$.append(cs);
+
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+  const T = H.map(x => x.t), k = Math.min(3, Math.max(1, Math.floor(T.length / 2)));
+  const first = avg(T.slice(0, k)), last = avg(T.slice(-k));
+
+  const c = h("div", "card");
+  c.append(h("div", "note", "合計点の推移（" + gs + "・点線＝合格ライン14点）"));
+  const W = 320, Hh = 110;
+  const px = i => T.length > 1 ? 16 + i * (W - 32) / (T.length - 1) : W / 2;
+  const py = v => Hh - 10 - v * (Hh - 20) / 20;
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + Hh); svg.classList.add("gchart");
+  const el = (t, o) => { const e = document.createElementNS(NS, t); for (const key in o) e.setAttribute(key, o[key]); svg.append(e); };
+  el("line", { x1: 10, x2: W - 10, y1: py(14), y2: py(14), stroke: "var(--c)", "stroke-dasharray": "4 4" });
+  if (T.length) {
+    el("polyline", { points: T.map((v, i) => px(i) + "," + py(v)).join(" "), fill: "none", stroke: "var(--a)", "stroke-width": 3, "stroke-linejoin": "round" });
+    T.forEach((v, i) => el("circle", { cx: px(i), cy: py(v), r: 4.5, fill: "var(--b)" }));
+  }
+  c.append(svg);
+  c.append(h("div", "note", T.length + "回　最高 " + (T.length ? Math.max(...T) : 0) + "点　平均 " + first.toFixed(1) + " → " + last.toFixed(1) + "点"));
+
+  const gr = h("div", "grid2");
+  [["c", "内容・応答"], ["p", "発音・流暢さ"], ["r", "文法・語彙"], ["a", "態度・積極性"]].forEach(([key, l]) => {
+    const V = H.filter(x => x[key] != null).map(x => x[key]);
+    if (!V.length) return;
+    const f = avg(V.slice(0, k)), la = avg(V.slice(-k));
+    const b = h("div", "bar2"), t = h("div", "t");
+    t.append(h("span", null, l), h("span", null, la.toFixed(1) + (V.length > 1 ? "（" + (la - f >= 0 ? "+" : "") + (la - f).toFixed(1) + "）" : "")));
+    const tr = h("div", "tr"), i = h("i"); i.style.width = la * 20 + "%";
+    tr.append(i); b.append(t, tr); gr.append(b);
+  });
+  c.append(gr);
+
+  const tgt = h("div", "note"); tgt.style.marginTop = "10px";
+  if (gs == tg()) {
+    tgt.textContent = last >= 14 ? "🎯 目標の" + gs + "は合格ライン到達！" : "🎯 目標の" + gs + "まで あと" + (14 - last).toFixed(1) + "点";
+  } else {
+    const tb = h("button", "spk", "🎯 " + gs + "を目標にする");
+    tb.onclick = () => { stg(gs); S.grade = gs; growth(gs); };
+    tgt.append(tb);
+  }
+  c.append(tgt);
+  app$.append(c);
+
+  const bk = h("button", "btn ghost", "ホームへ"); bk.style.marginTop = "12px"; bk.onclick = home;
+  app$.append(bk);
+}
+
+home();
+setTimeout(() => { const sp = $("#splash"); if (sp) { sp.classList.add("hide"); setTimeout(() => sp.remove(), 600); } }, 1600);
+</script>
+</body>
+</html>
